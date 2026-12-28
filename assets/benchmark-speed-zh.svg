@@ -12,6 +12,10 @@
       <stop offset="0%" stop-color="#1F6FEB"/>
       <stop offset="100%" stop-color="#58A6FF"/>
     </linearGradient>
+    <linearGradient id="barAmber" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9E6A03"/>
+      <stop offset="100%" stop-color="#E3B341"/>
+    </linearGradient>
     <linearGradient id="barRed" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="#DA3633"/>
       <stop offset="100%" stop-color="#F85149"/>
@@ -25,66 +29,67 @@
   <rect width="960" height="520" rx="16" fill="url(#bg)" stroke="#30363D" stroke-width="1"/>
 
   <!-- Header -->
-  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#F0F6FC">真实桌面任务速度与体积对比</text>
-  <text x="32" y="58" class="sans" font-size="12" fill="#8B949E">同机实测数据 · Apple M5 · 16 GB 统一内存 · macOS 27.3.1 · 1470×956 @2x Retina</text>
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#F0F6FC">GitHub 开源 macOS Computer Use 同机实测对比</text>
+  <text x="32" y="58" class="sans" font-size="12" fill="#8B949E">Apple M5（16 GB, macOS 27.3.1）· 全部使用官方 arm64 发行二进制 · 零 API Key</text>
 
-  <!-- Panel 1: Pro Video Editor 35 Steps -->
-  <rect x="28" y="76" width="904" height="162" rx="12" fill="#161B22" stroke="#30363D"/>
-  <text x="48" y="102" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">专业视频剪辑器 — 35 步全流程（冷启 → 建稿 → 粘贴文案 → 配音合成 → 导出 MP3）</text>
+  <!-- Panel 1: 2048 Real-Time 20 Moves -->
+  <rect x="28" y="76" width="904" height="156" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="48" y="102" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">实测 C — Chrome 2048 连续 20 步操控 + 状态回读（校验 20/20，Score 136）</text>
   <text x="910" y="102" class="sans" font-size="10.5" fill="#8B949E" text-anchor="end">越短越快</text>
 
-  <text x="48" y="131" class="sans" font-size="11.5" font-weight="600" fill="#E6EDF3">turbo-mac-use（纯 OCR/AX，2 次调用）</text>
-  <rect x="330" y="119" width="22" height="16" rx="4" fill="url(#barGreen)"/>
-  <text x="362" y="131.5" class="mono" font-size="11" font-weight="700" fill="#3FB950">19.39 s</text>
-  <rect x="422" y="119" width="76" height="16" rx="8" fill="#12281C" stroke="#2EA043"/>
-  <text x="460" y="130.5" class="sans" font-size="9.5" font-weight="700" fill="#3FB950" text-anchor="middle">快 34 倍</text>
+  <text x="48" y="135" class="sans" font-size="11.5" font-weight="600" fill="#E6EDF3">turbo-mac-use v1.0.0（Swift，1 次调用）</text>
+  <rect x="340" y="122" width="144" height="18" rx="4" fill="url(#barGreen)"/>
+  <text x="494" y="135" class="mono" font-size="11.5" font-weight="700" fill="#3FB950">1.58 s</text>
+  <rect x="556" y="122" width="110" height="18" rx="9" fill="#12281C" stroke="#2EA043"/>
+  <text x="611" y="134.5" class="sans" font-size="9.5" font-weight="700" fill="#3FB950" text-anchor="middle">快 2.3–3.1 倍</text>
 
-  <text x="48" y="159" class="sans" font-size="11.5" fill="#C9D1D9">turbo-mac-use（混合 + 冷唤醒 wait_noul）</text>
-  <rect x="330" y="147" width="26" height="16" rx="4" fill="url(#barCyan)"/>
-  <text x="366" y="159.5" class="mono" font-size="11" font-weight="600" fill="#79C0FF">22.18 s</text>
+  <text x="48" y="168" class="sans" font-size="11.5" fill="#C9D1D9">vercel-labs/agent-desktop v1.4.1（21 次）</text>
+  <rect x="340" y="155" width="325" height="18" rx="4" fill="url(#barAmber)"/>
+  <text x="675" y="168" class="mono" font-size="11.5" fill="#E3B341">3.57 s  (29.7k stars · Rust)</text>
 
-  <text x="48" y="187" class="sans" font-size="11.5" fill="#C9D1D9">云端视觉桌面代理（窗口抓图）</text>
-  <rect x="330" y="175" width="180" height="16" rx="4" fill="#3D1C1C" stroke="#F85149" stroke-dasharray="4,3"/>
-  <text x="520" y="187.5" class="sans" font-size="10.5" fill="#FF7B72">卡死 &gt;240 s · 隐藏窗口报错中止</text>
+  <text x="48" y="201" class="sans" font-size="11.5" fill="#C9D1D9">openclaw/Peekaboo v4.11.1（2 次调用）</text>
+  <rect x="340" y="188" width="438" height="18" rx="4" fill="url(#barCyan)"/>
+  <text x="788" y="201" class="mono" font-size="11.5" fill="#79C0FF">4.82 s  (5.7k stars)</text>
 
-  <text x="48" y="215" class="sans" font-size="11.5" fill="#C9D1D9">云端逐轮 MCP 循环（15+ 回合）</text>
-  <rect x="330" y="203" width="495" height="16" rx="4" fill="url(#barRed)" opacity="0.88"/>
-  <text x="835" y="215.5" class="mono" font-size="11" font-weight="600" fill="#FF7B72">~660 s</text>
+  <!-- Panel 2: Custom-Drawn Canvas Grounding -->
+  <rect x="28" y="248" width="444" height="214" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="48" y="274" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">实测 B — 自绘 Canvas 12 按钮定位压测</text>
+  <text x="48" y="292" class="sans" font-size="10.5" fill="#8B949E">零 DOM/ARIA 节点（模拟 Metal / Qt / 专业剪辑器）</text>
 
-  <!-- Panel 2: Everyday Real-World Mac Tasks -->
-  <rect x="28" y="256" width="444" height="202" rx="12" fill="#161B22" stroke="#30363D"/>
-  <text x="48" y="282" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">真实桌面任务（端到端校验通过）</text>
-  <text x="48" y="300" class="sans" font-size="10.5" fill="#8B949E">Apple M5 挂钟耗时（越短越快）</text>
+  <text x="48" y="324" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">turbo-mac-use（Vision OCR + AX）</text>
+  <rect x="48" y="332" width="300" height="16" rx="4" fill="url(#barGreen)"/>
+  <text x="356" y="344.5" class="mono" font-size="11" font-weight="700" fill="#3FB950">12/12 ✓</text>
+  <text x="48" y="362" class="mono" font-size="9.5" fill="#8B949E">515 ms · 点击 Export MP3 → EXPORTED ✓ (1.04 s)</text>
 
-  <text x="48" y="330" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">2048 Chrome — 连续 20 步（turbo-mac-use）</text>
-  <rect x="48" y="338" width="63" height="15" rx="4" fill="url(#barGreen)"/>
-  <text x="119" y="350" class="mono" font-size="11" font-weight="700" fill="#3FB950">1.62 s（快 4.9 倍）</text>
+  <text x="48" y="390" class="sans" font-size="11" fill="#C9D1D9">openclaw/Peekaboo v4.11.1（AX 树）</text>
+  <rect x="48" y="398" width="12" height="15" rx="3" fill="#3D1C1C" stroke="#F85149"/>
+  <text x="68" y="410" class="sans" font-size="10.5" fill="#FF7B72">0/12 画布按钮（470 ms，需外接 VQA）</text>
 
-  <text x="48" y="376" class="sans" font-size="11" fill="#C9D1D9">Finder — 批量重命名 5 张照片（1 次调用）</text>
-  <rect x="48" y="384" width="134" height="15" rx="4" fill="url(#barCyan)"/>
-  <text x="190" y="396" class="mono" font-size="11" fill="#79C0FF">3.44 s（磁盘校验通过）</text>
+  <text x="48" y="432" class="sans" font-size="11" fill="#C9D1D9">vercel-labs/agent-desktop v1.4.1（纯 AX）</text>
+  <rect x="48" y="440" width="12" height="15" rx="3" fill="#3D1C1C" stroke="#F85149"/>
+  <text x="68" y="452" class="sans" font-size="10.5" fill="#FF7B72">0/12 画布按钮（2,238 ms）</text>
 
-  <text x="48" y="422" class="sans" font-size="11" fill="#C9D1D9">2048 — 传统截图 + PyAutoGUI（仅本地）</text>
-  <rect x="48" y="430" width="306" height="15" rx="4" fill="#D29922" opacity="0.88"/>
-  <text x="362" y="442" class="mono" font-size="11" fill="#E3B341">7.85 s</text>
+  <!-- Panel 3: Binary Size & Finder Scan -->
+  <rect x="488" y="248" width="444" height="214" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="508" y="274" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">二进制体积与 Finder 原生扫描</text>
+  <text x="508" y="292" class="sans" font-size="10.5" fill="#8B949E">arm64 发行包体积 · N=5 热态中位数</text>
 
-  <!-- Panel 3: Payload Size -->
-  <rect x="488" y="256" width="444" height="202" rx="12" fill="#161B22" stroke="#30363D"/>
-  <text x="508" y="282" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">单次扫描传输体积</text>
-  <text x="508" y="300" class="sans" font-size="10.5" fill="#8B949E">N=5 中位数 · 相比 JPEG Base64 缩小 21.1 倍</text>
+  <text x="508" y="322" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">turbo-mac-use v1.0.0 · 422 ms (10.5 KB)</text>
+  <rect x="508" y="329" width="8" height="14" rx="3" fill="url(#barGreen)"/>
+  <text x="524" y="340" class="mono" font-size="10.5" font-weight="700" fill="#3FB950">0.49 MB</text>
 
-  <text x="508" y="330" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">turbo-mac-use 前台窗口 JSON</text>
-  <rect x="508" y="338" width="10" height="15" rx="4" fill="url(#barGreen)"/>
-  <text x="526" y="350" class="mono" font-size="11" font-weight="700" fill="#3FB950">2.80 KB (~718 tokens)</text>
+  <text x="508" y="362" class="sans" font-size="11" fill="#C9D1D9">agent-desktop v1.4.1 · 156 ms ★ (8.4 KB)</text>
+  <rect x="508" y="369" width="42" height="14" rx="3" fill="url(#barAmber)"/>
+  <text x="558" y="380" class="mono" font-size="10.5" fill="#E3B341">4.7 MB（纯 AX 原生最快）</text>
 
-  <text x="508" y="376" class="sans" font-size="11" fill="#C9D1D9">turbo-mac-use 全屏扫描 JSON</text>
-  <rect x="508" y="384" width="22" height="15" rx="4" fill="url(#barCyan)"/>
-  <text x="538" y="396" class="mono" font-size="11" fill="#79C0FF">6.85 KB (~1,755 tokens)</text>
+  <text x="508" y="402" class="sans" font-size="11" fill="#C9D1D9">lymvista/DeskDive v0.5.2 (Rust, 6.8k stars)</text>
+  <rect x="508" y="409" width="134" height="14" rx="3" fill="url(#barRed)" opacity="0.8"/>
+  <text x="650" y="420" class="mono" font-size="10.5" fill="#FF7B72">15.2 MB</text>
 
-  <text x="508" y="422" class="sans" font-size="11" fill="#C9D1D9">传统 1280px JPEG Q80 Base64</text>
-  <rect x="508" y="430" width="332" height="15" rx="4" fill="url(#barRed)" opacity="0.88"/>
-  <text x="848" y="442" class="mono" font-size="11" fill="#FF7B72">144.8 KB</text>
+  <text x="508" y="440" class="sans" font-size="11" fill="#C9D1D9">openclaw/Peekaboo v4.11.1 · 422 ms (40.3 KB)</text>
+  <rect x="508" y="447" width="320" height="12" rx="3" fill="url(#barCyan)"/>
+  <text x="836" y="457" class="mono" font-size="10.5" fill="#79C0FF">38 MB</text>
 
   <!-- Footer -->
-  <text x="32" y="492" class="mono" font-size="10" fill="#6E7681">脱敏原始数据: bench/results_m5_16gb.json  ·  本地诊断复现: python3 bench/benchmark.py</text>
+  <text x="32" y="492" class="sans" font-size="10" fill="#6E7681">实事求是：纯 AX 原生扫描 agent-desktop 最快（156 ms）；批量操控、自绘 OCR 定位（12/12）与体积（0.49 MB）turbo-mac-use 领先。</text>
 </svg>

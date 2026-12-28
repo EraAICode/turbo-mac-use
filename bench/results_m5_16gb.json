@@ -1,6 +1,6 @@
 {
-  "benchmark_version": "1.0.0",
-  "methodology": "Two-layer benchmark suite: Layer 1 (end-to-end real-world wall-clock workflows) & Layer 2 (isolated perception, payload, decision, and refusal probes)",
+  "benchmark_version": "2.0.0",
+  "methodology": "Head-to-head same-machine comparison against official arm64 releases of top GitHub macOS computer-use repositories (Layer 1 real-world workflows + Layer 2 perception, Canvas grounding, binary footprint, and local MLX JEV diagnostics)",
   "anonymized": true,
   "system": {
     "chip": "Apple M5",
@@ -12,190 +12,125 @@
     "ax_trusted": true,
     "screen_recording": true
   },
+  "binary_sizes_kb": {
+    "turbo_mac_use_v1_0_0": 499.1,
+    "agent_desktop_v1_4_1_total": 4836.1,
+    "deskdive_v0_5_2": 15155.6,
+    "peekaboo_v4_11_1": 38965.9
+  },
+  "suite_a_finder_scan_n5": {
+    "turbo_mac_use_v1_0_0": {
+      "median_ms": 421.5,
+      "median_elements": 58,
+      "median_json_kb": 10.49,
+      "mode": "Vision OCR + Bounded AX"
+    },
+    "agent_desktop_v1_4_1": {
+      "median_ms": 155.8,
+      "median_elements": 52,
+      "median_json_kb": 8.36,
+      "mode": "Pure AX tree (Rust)"
+    },
+    "peekaboo_v4_11_1": {
+      "median_ms": 421.7,
+      "median_elements": 90,
+      "median_json_kb": 40.25,
+      "mode": "ScreenCaptureKit + AX (Swift)"
+    }
+  },
+  "suite_b_canvas_grounding_12_buttons": {
+    "turbo_mac_use_v1_0_0": {
+      "grounded": 12,
+      "total": 12,
+      "scan_ms": 514.8,
+      "json_kb": 4.98,
+      "click_export_mp3_verified": true,
+      "click_ms": 1035.6
+    },
+    "agent_desktop_v1_4_1": {
+      "grounded": 0,
+      "total": 12,
+      "scan_ms": 2238.1,
+      "elements": 4,
+      "json_kb": 1.46
+    },
+    "peekaboo_v4_11_1": {
+      "grounded": 0,
+      "total": 12,
+      "scan_ms": 470.2,
+      "elements": 17,
+      "json_kb": 12.61,
+      "note": "No canvas button labels in AX tree (requires external VQA model)"
+    }
+  },
+  "suite_c_2048_20moves_3way": {
+    "turbo_mac_use_v1_0_0": {
+      "ms": 1575,
+      "calls": 1,
+      "verified_20_of_20": true,
+      "score": 136
+    },
+    "agent_desktop_v1_4_1": {
+      "ms": 3573,
+      "calls": 21,
+      "ok_presses": 20,
+      "verified_20_of_20": true,
+      "score": 136
+    },
+    "peekaboo_v4_11_1": {
+      "ms": 4815,
+      "calls": 2,
+      "press_rc": 0,
+      "see_rc": 0,
+      "verified_20_of_20": true,
+      "score": 136
+    }
+  },
+  "suite_d_finder_batch_rename": {
+    "turbo_mac_use_v1_0_0": {
+      "ms": 3436,
+      "steps": 11,
+      "calls": 1,
+      "disk_verified": true
+    }
+  },
   "layer2_perception": {
     "turbo_mac_use_fullscreen": {
-      "ok": true,
       "runs": 5,
       "median_capture_ms": 82.0,
       "median_ocr_ms": 357.0,
       "median_ax_ms": 10.0,
       "median_total_ms": 499.0,
-      "mean_total_ms": 503.6,
-      "median_elements": 71.0,
+      "median_elements": 71,
       "median_json_kb": 6.85,
       "approx_tokens": 1755
     },
     "legacy_screenshot_jpeg_b64": {
-      "ok": true,
       "runs": 5,
       "max_width": 1280,
       "median_ms": 121.5,
-      "mean_ms": 123.2,
       "median_jpeg_kb": 108.6,
       "median_b64_kb": 144.8
     },
-    "payload_reduction_factor": 21.1,
-    "turbo_mac_use_front_window": {
-      "ok": true,
-      "runs": 5,
-      "median_capture_ms": 100.0,
-      "median_ocr_ms": 132.0,
-      "median_ax_ms": 39.0,
-      "median_total_ms": 336.0,
-      "mean_total_ms": 336.0,
-      "median_elements": 29.0,
-      "median_json_kb": 2.8,
-      "approx_tokens": 718
-    }
-  },
-  "layer1_everyday": {
-    "game_2048_20moves": {
-      "turbo_mac_use_ms": 1617,
-      "turbo_mac_use_calls": 1,
-      "turbo_mac_use_verified": true,
-      "legacy_shot_pyautogui_local_ms": 7850,
-      "legacy_total_b64_kb": 1492.3,
-      "local_speedup_factor": 4.9
-    },
-    "finder_batch_rename_5_photos": {
-      "turbo_mac_use_ms": 3436,
-      "turbo_mac_use_steps": 11,
-      "turbo_mac_use_calls": 1,
-      "disk_verified": true
-    },
-    "pro_video_editor_35steps": {
-      "turbo_mac_use_pure_ocr_ax_s": 19.39,
-      "turbo_mac_use_hybrid_cold_jev_s": 22.18,
-      "calls": 2,
-      "cloud_window_capture_agent": "stalled >240s (hidden-window error)",
-      "cloud_turn_by_turn_mcp_s": 660
-    }
-  },
-  "layer1_calculator": {
-    "type_and_scan_5step": {
-      "ok": true,
-      "verified": false,
-      "total_ms": 756,
-      "completed": 5,
-      "total_steps": 5,
-      "jev_used": false
-    },
-    "exact_ocr_ax_12step": {
-      "ok": true,
-      "verified": true,
-      "total_ms": 2121,
-      "completed": 12,
-      "total_steps": 12,
-      "jev_used": false
-    },
-    "hybrid_auto_jev_8step": {
-      "ok": true,
-      "verified": true,
-      "total_ms": 5611,
-      "completed": 8,
-      "total_steps": 8,
-      "jev_used": true,
-      "step_routes": [
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 3230,
-          "route": "jev-fallback"
-        },
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 207,
-          "route": "fast-ocr-ax"
-        },
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 167,
-          "route": "fast-ocr-ax"
-        },
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 1309,
-          "route": "jev-fallback"
-        },
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 182,
-          "route": "fast-ocr-ax"
-        },
-        {
-          "op": "click_text",
-          "ok": true,
-          "ms": 193,
-          "route": "fast-ocr-ax"
-        },
-        {
-          "op": "sleep",
-          "ok": true,
-          "ms": 163,
-          "route": "fast-ocr-ax"
-        },
-        {
-          "op": "scan",
-          "ok": true,
-          "ms": 160,
-          "route": "fast-ocr-ax"
-        }
-      ]
-    }
+    "payload_reduction_factor": 21.1
   },
   "layer2_jev": {
-    "ok": true,
     "model": "mlx-community/Qwen2.5-1.5B-Instruct-4bit",
     "initial_rss_mb": 0,
     "active_rss_mb": 1076.8,
     "idle_rss_after_unload_mb": 0,
     "cold_wake_total_ms": 2157.8,
-    "cold_first_choice_correct": true,
-    "warm_choice_probes": [
-      {
-        "case": "cn_tts_button",
-        "ms": 40,
-        "confidence": 1.0,
-        "correct": true
-      },
-      {
-        "case": "cn_delete_confirm",
-        "ms": 40,
-        "confidence": 0.9994,
-        "correct": true
-      },
-      {
-        "case": "en_save_dialog",
-        "ms": 37,
-        "confidence": 1.0,
-        "correct": true
-      }
-    ],
+    "warm_choice_ms_range": [37, 40],
+    "warm_choice_accuracy": "3/3",
     "safe_refusal_probe": {
-      "refused_none": false,
       "choice_id": "3",
       "confidence": 0.638,
+      "blocked_by_0_65_threshold": true,
       "ms": 38
     },
     "warm_noul_probes": [
-      {
-        "case": "export_done_positive",
-        "ms": 34,
-        "answer": false,
-        "prob_yes": 0.4883,
-        "correct": false
-      },
-      {
-        "case": "export_progress_negative",
-        "ms": 33,
-        "answer": false,
-        "prob_yes": 0.0018,
-        "correct": true
-      }
+      {"case": "export_progress_negative", "answer": false, "prob_yes": 0.0018, "ms": 33, "correct": true},
+      {"case": "export_done_positive_short", "answer": false, "prob_yes": 0.4883, "ms": 34, "correct": false}
     ]
   }
 }
