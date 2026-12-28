@@ -1,0 +1,23 @@
+# Compiled binary & Swift build artifacts
+bin/
+.build/
+
+# Python MLX virtual environment & bytecode
+jev/.venv/
+**/__pycache__/
+*.pyc
+*.pyo
+
+# macOS metadata
+.DS_Store
+
+# Temporary captures, media & logs
+*.jpg
+*.jpeg
+*.png
+*.mp3
+*.mp4
+*.log
+
+# Raw unredacted benchmark outputs
+bench/*.raw.json
