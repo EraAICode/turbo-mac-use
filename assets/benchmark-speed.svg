@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="barGreen" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#238636"/>
+      <stop offset="100%" stop-color="#3FB950"/>
+    </linearGradient>
+    <linearGradient id="barCyan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1F6FEB"/>
+      <stop offset="100%" stop-color="#58A6FF"/>
+    </linearGradient>
+    <linearGradient id="barRed" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#DA3633"/>
+      <stop offset="100%" stop-color="#F85149"/>
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans GB", "Segoe UI", sans-serif; }
+      .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="960" height="520" rx="16" fill="url(#bg)" stroke="#30363D" stroke-width="1"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="sans" font-size="18" font-weight="700" fill="#F0F6FC">Real-World macOS Speed &amp; Payload Benchmark</text>
+  <text x="32" y="58" class="sans" font-size="12" fill="#8B949E">Same-Machine Measurements · Apple M5 · 16 GB Unified Memory · macOS 27.3.1 · 1470×956 @2x</text>
+
+  <!-- Panel 1: Pro Video Editor 35 Steps -->
+  <rect x="28" y="76" width="904" height="162" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="48" y="102" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">Pro Video Editor — 35 Steps End-to-End (Launch → Script → TTS → MP3 Export)</text>
+  <text x="910" y="102" class="sans" font-size="10.5" fill="#8B949E" text-anchor="end">Lower is faster</text>
+
+  <text x="48" y="131" class="sans" font-size="11.5" font-weight="600" fill="#E6EDF3">turbo-mac-use (Pure OCR/AX, 2 calls)</text>
+  <rect x="330" y="119" width="22" height="16" rx="4" fill="url(#barGreen)"/>
+  <text x="362" y="131.5" class="mono" font-size="11" font-weight="700" fill="#3FB950">19.39 s</text>
+  <rect x="422" y="119" width="76" height="16" rx="8" fill="#12281C" stroke="#2EA043"/>
+  <text x="460" y="130.5" class="sans" font-size="9.5" font-weight="700" fill="#3FB950" text-anchor="middle">34× faster</text>
+
+  <text x="48" y="159" class="sans" font-size="11.5" fill="#C9D1D9">turbo-mac-use (Hybrid + cold wait_noul)</text>
+  <rect x="330" y="147" width="26" height="16" rx="4" fill="url(#barCyan)"/>
+  <text x="366" y="159.5" class="mono" font-size="11" font-weight="600" fill="#79C0FF">22.18 s</text>
+
+  <text x="48" y="187" class="sans" font-size="11.5" fill="#C9D1D9">Cloud VLM Agent (Window-Capture)</text>
+  <rect x="330" y="175" width="180" height="16" rx="4" fill="#3D1C1C" stroke="#F85149" stroke-dasharray="4,3"/>
+  <text x="520" y="187.5" class="mono" font-size="10.5" fill="#FF7B72">Stalled &gt;240 s · Hidden-window error (aborted)</text>
+
+  <text x="48" y="215" class="sans" font-size="11.5" fill="#C9D1D9">Cloud Turn-by-Turn MCP Loop (15+ turns)</text>
+  <rect x="330" y="203" width="495" height="16" rx="4" fill="url(#barRed)" opacity="0.88"/>
+  <text x="835" y="215.5" class="mono" font-size="11" font-weight="600" fill="#FF7B72">~660 s</text>
+
+  <!-- Panel 2: Everyday Real-World Mac Tasks -->
+  <rect x="28" y="256" width="444" height="202" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="48" y="282" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">Everyday Mac Tasks (End-to-End Verified)</text>
+  <text x="48" y="300" class="sans" font-size="10.5" fill="#8B949E">Live wall-clock seconds on Apple M5 (lower is faster)</text>
+
+  <text x="48" y="330" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">2048 Chrome — 20 moves (turbo-mac-use)</text>
+  <rect x="48" y="338" width="63" height="15" rx="4" fill="url(#barGreen)"/>
+  <text x="119" y="350" class="mono" font-size="11" font-weight="700" fill="#3FB950">1.62 s (4.9× faster)</text>
+
+  <text x="48" y="376" class="sans" font-size="11" fill="#C9D1D9">Finder — Batch rename 5 photos (1 call)</text>
+  <rect x="48" y="384" width="134" height="15" rx="4" fill="url(#barCyan)"/>
+  <text x="190" y="396" class="mono" font-size="11" fill="#79C0FF">3.44 s (disk verified)</text>
+
+  <text x="48" y="422" class="sans" font-size="11" fill="#C9D1D9">2048 — Legacy Shot + PyAutoGUI (local only)</text>
+  <rect x="48" y="430" width="306" height="15" rx="4" fill="#D29922" opacity="0.88"/>
+  <text x="362" y="442" class="mono" font-size="11" fill="#E3B341">7.85 s</text>
+
+  <!-- Panel 3: Payload Size -->
+  <rect x="488" y="256" width="444" height="202" rx="12" fill="#161B22" stroke="#30363D"/>
+  <text x="508" y="282" class="sans" font-size="13.5" font-weight="700" fill="#F0F6FC">Screen Scan Payload Size</text>
+  <text x="508" y="300" class="sans" font-size="10.5" fill="#8B949E">Median KB per scan (N=5) · 21.1× smaller than JPEG</text>
+
+  <text x="508" y="330" class="sans" font-size="11" font-weight="600" fill="#E6EDF3">turbo-mac-use Front Window JSON</text>
+  <rect x="508" y="338" width="10" height="15" rx="4" fill="url(#barGreen)"/>
+  <text x="526" y="350" class="mono" font-size="11" font-weight="700" fill="#3FB950">2.80 KB (~718 tokens)</text>
+
+  <text x="508" y="376" class="sans" font-size="11" fill="#C9D1D9">turbo-mac-use Full Screen JSON</text>
+  <rect x="508" y="384" width="22" height="15" rx="4" fill="url(#barCyan)"/>
+  <text x="538" y="396" class="mono" font-size="11" fill="#79C0FF">6.85 KB (~1,755 tokens)</text>
+
+  <text x="508" y="422" class="sans" font-size="11" fill="#C9D1D9">Legacy 1280px JPEG Q80 Base64</text>
+  <rect x="508" y="430" width="332" height="15" rx="4" fill="url(#barRed)" opacity="0.88"/>
+  <text x="848" y="442" class="mono" font-size="11" fill="#FF7B72">144.8 KB</text>
+
+  <!-- Footer -->
+  <text x="32" y="492" class="mono" font-size="10" fill="#6E7681">Anonymized raw JSON: bench/results_m5_16gb.json  ·  Reproduce diagnostics: python3 bench/benchmark.py</text>
+</svg>

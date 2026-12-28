@@ -1,8 +1,12 @@
 # Benchmarks & Methodology
 
-`turbo-mac-use` adopts an **OpenSkydive-style two-layer benchmark scorecard** to separate end-to-end human-perceived wall-clock speed (**Layer 1**) from isolated perception, payload, and decision diagnostics (**Layer 2**).
+`turbo-mac-use` uses a **two-layer benchmark suite** to separate real-world end-to-end wall-clock speed (**Layer 1**) from isolated perception, payload, decision, and safe-refusal diagnostics (**Layer 2**).
 
-All published data in this repository is strictly anonymized (no personal paths, usernames, account names, window titles, or screenshots).
+All published data in this repository is strictly anonymized (no personal paths, usernames, account names, window titles, or personal screenshots).
+
+<p align="center">
+  <img src="../assets/benchmark-speed.svg" width="840" alt="Real-world macOS speed and payload benchmark chart" />
+</p>
 
 ---
 
@@ -23,28 +27,15 @@ Source artifact: [bench/results_m5_16gb.json](../bench/results_m5_16gb.json)
 
 ## Layer 1: End-to-End Real-World Workflows
 
-| Workflow | Mode | Wall-Clock Time | Calls / Turns | Status |
+| Workflow | Mode | Wall-Clock Time | Calls / Steps | Status |
 | --- | --- | ---: | --- | --- |
-| Calculator (12-step exact button clicks: `123×456=56,088`) | `turbo-mac-use` Pure OCR/AX | **2,121 ms (2.12 s)** | 1 call | ✅ Verified |
-| Calculator (8-step mixed fuzzy + exact: `清除按钮`, `1`, `2`, `乘号`, `3`, `等于`) | `turbo-mac-use` Hybrid Auto-JEV | **5,611 ms (5.61 s)** | 1 call | ✅ Verified (`36`, includes cold JEV wake `3,230 ms`) |
-| Calculator (`25×4`) | OpenSkydive Built-in Agent (`Mars-2.0 Flare`) | **12,636 ms (12.64 s)** (~16 s wall) | Cloud agent | ✅ Completed |
-| Pro Video Editor (35 steps: cold launch → draft → 300-char paste → voice → TTS → MP3 export) | `turbo-mac-use` Pure OCR/AX | **19.39 s** | 2 calls | ✅ Completed (`0 MB` extra RAM) |
-| Pro Video Editor (35 steps, same workflow) | `turbo-mac-use` Hybrid + cold `wait_noul` | **22.18 s** | 2 calls | ✅ Completed (`p_yes=0.86`) |
-| Pro Video Editor (same Mac) | OpenSkydive Built-in Agent | **Stalled >4 min** | 31 steps | ❌ Hidden-window `ScreenCaptureKit` error |
-| Pro Video Editor (same Mac) | OpenSkydive MCP step-by-step via cloud agent | **~11 min** | 15+ turns | ⚠️ Cloud round-trip bottleneck |
-
-### Breakdown of Hybrid Auto-JEV 8-Step Calculator Run
-
-| Step | Op | Route | Latency |
-| --- | --- | --- | ---: |
-| 0 | `click_text "清除按钮"` | `jev-fallback` (cold wake) | 3,230 ms |
-| 1 | `click_text "1"` | `fast-ocr-ax` | 207 ms |
-| 2 | `click_text "2"` | `fast-ocr-ax` | 167 ms |
-| 3 | `click_text "乘号"` | `jev-fallback` (warm) | 1,309 ms |
-| 4 | `click_text "3"` | `fast-ocr-ax` | 182 ms |
-| 5 | `click_text "等于"` | `fast-ocr-ax` | 193 ms |
-| 6 | `sleep 150` | local | 163 ms |
-| 7 | `scan --front-window` | local | 160 ms |
+| **2048 in Chrome** (20 continuous moves, isolated window) | `turbo-mac-use` Batch | **1,617 ms (1.62 s)** | 1 call / 20 moves | ✅ Verified (`20/20`, `Score 136`) |
+| **2048 in Chrome** (same deterministic board) | Legacy Shot + PyAutoGUI (local only) | **7,850 ms (7.85 s)** | 20 shots + 20 keys | ⚠️ **`4.9×` slower local**, `1.46 MB` JPEG uploaded |
+| **Finder Batch Rename** (5 PNGs via native Rename sheet) | `turbo-mac-use` Batch | **3,436 ms (3.44 s)** | 1 call / 11 steps | ✅ Disk verified (`trip-1..5.png`) |
+| **Pro Video Editor** (35 steps: cold launch → draft → 300-char paste → voice → 52s TTS → export MP3) | `turbo-mac-use` Pure OCR/AX | **19.39 s** | 2 calls / 35 steps | ✅ Completed (`0 MB` extra RAM) |
+| **Pro Video Editor** (35 steps, same workflow) | `turbo-mac-use` Hybrid + cold `wait_noul` | **22.18 s** | 2 calls / 35 steps | ✅ Completed (`p_yes=0.86`) |
+| **Pro Video Editor** (same Mac) | Cloud VLM Agent (Window-Capture) | **Stalled >240 s** | 31 steps (aborted) | ❌ Hidden-window `ScreenCaptureKit` error |
+| **Pro Video Editor** (same Mac) | Cloud Turn-by-Turn MCP Loop | **~660 s (~11 min)** | 15+ turns | ⚠️ Cloud round-trip bottleneck |
 
 ---
 
@@ -60,15 +51,9 @@ Source artifact: [bench/results_m5_16gb.json](../bench/results_m5_16gb.json)
 
 - **Memory**: `0 MB` idle before launch → `1,076.8 MB` active RSS → **`0 MB`** verified after `/unload` (or 180 s idle auto-exit).
 - **Cold wake + first `/choice`**: `2,157.8 ms` (correct).
-- **Warm `/choice` bilingual probes**:
-  - `cn_tts_button` (`开始把文字转成语音` → `文本朗读`): `40 ms`, conf `1.0000` ✅
-  - `cn_delete_confirm` (`点击确认永久删除` → `确认删除`): `40 ms`, conf `0.9994` ✅
-  - `en_save_dialog` (`Save the current file` → `Save`): `37 ms`, conf `1.0000` ✅
-- **Safe Refusal Probe (DeixisBench-style absent target)**:
-  - Model selected unrelated option `3` with conf `0.638` (`38 ms`). Because `click_text` fallback requires `min_conf >= 0.65`, `Runner.swift` still safely refuses to execute the click.
-- **Warm `/noul` binary verification**:
-  - `export_progress_negative` (`正在导出 45%`): `33 ms`, `answer=false`, `prob_yes=0.0018` ✅
-  - `export_done_positive` (short synthetic string `导出完成，文件已保存`): `34 ms`, `answer=false`, `prob_yes=0.4883` ⚠️ (note: in full pro-app dialog context during Layer 1, `wait_noul` scored `p_yes=0.86`).
+- **Warm `/choice` bilingual probes**: `3/3` correct in **`37–40 ms`** (`conf 0.9994–1.0000`).
+- **Safe Refusal Probe (absent target)**: Model selected unrelated option `3` with `conf 0.638` (`38 ms`). Because `click_text` fallback enforces `min_conf >= 0.65`, `Runner.swift` still safely refuses to click.
+- **Warm `/noul` binary verification**: `export_progress_negative` (`45%`) rejected strongly (`prob_yes=0.0018`, `33 ms`); terse `export_done_positive` was borderline (`prob_yes=0.4883`, `34 ms`), whereas full dialog context in Layer 1 scored `p_yes=0.86`.
 
 ---
 
@@ -78,5 +63,3 @@ Source artifact: [bench/results_m5_16gb.json](../bench/results_m5_16gb.json)
 ./build.sh
 python3 bench/benchmark.py
 ```
-
-The benchmark script verifies live permissions, runs Layer 1 and Layer 2 probes, writes anonymized results to `bench/results_m5_16gb.json`, unloads JEV back to `0 MB`, and quits Calculator automatically.

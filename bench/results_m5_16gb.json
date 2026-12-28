@@ -1,6 +1,6 @@
 {
   "benchmark_version": "1.0.0",
-  "methodology": "OpenSkydive-style Layer 1 (end-to-end wall-clock) & Layer 2 (isolated perception/decision/refusal probes)",
+  "methodology": "Two-layer benchmark suite: Layer 1 (end-to-end real-world wall-clock workflows) & Layer 2 (isolated perception, payload, decision, and refusal probes)",
   "anonymized": true,
   "system": {
     "chip": "Apple M5",
@@ -46,6 +46,29 @@
       "median_elements": 29.0,
       "median_json_kb": 2.8,
       "approx_tokens": 718
+    }
+  },
+  "layer1_everyday": {
+    "game_2048_20moves": {
+      "turbo_mac_use_ms": 1617,
+      "turbo_mac_use_calls": 1,
+      "turbo_mac_use_verified": true,
+      "legacy_shot_pyautogui_local_ms": 7850,
+      "legacy_total_b64_kb": 1492.3,
+      "local_speedup_factor": 4.9
+    },
+    "finder_batch_rename_5_photos": {
+      "turbo_mac_use_ms": 3436,
+      "turbo_mac_use_steps": 11,
+      "turbo_mac_use_calls": 1,
+      "disk_verified": true
+    },
+    "pro_video_editor_35steps": {
+      "turbo_mac_use_pure_ocr_ax_s": 19.39,
+      "turbo_mac_use_hybrid_cold_jev_s": 22.18,
+      "calls": 2,
+      "cloud_window_capture_agent": "stalled >240s (hidden-window error)",
+      "cloud_turn_by_turn_mcp_s": 660
     }
   },
   "layer1_calculator": {

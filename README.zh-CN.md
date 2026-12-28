@@ -4,61 +4,68 @@
 
 **面向 Apple Silicon 的极速原生 Swift macOS Computer Use 引擎（MCP + CLI）：融合 Apple Vision OCR、受限 Accessibility 树、单次批量执行（`run_steps`）以及按需唤醒、闲置归零内存（`0 MB`）的本地 MLX JEV 决策模型。**
 
-本地感知、定位与动作执行**无需任何外部 API Key**。专门解决传统 macOS Computer Use 方案的两大核心痛点：**云端逐步截图往返延迟**，以及**无辅助功能树自绘软件（如视频剪辑器）的隐藏窗口截图死锁**。
+本地感知、定位与动作执行**无需任何外部 API Key**。专门解决传统 macOS Computer Use 方案的两大核心痛点：**云端逐步截图往返延迟**，以及**无辅助功能树自绘软件（如专业视频剪辑器）的隐藏窗口截图死锁**。
 
 ---
 
-## 核心特性
+## 实操演示（1× 原速实测录屏）
+
+### 1. Chrome 2048 连续 20 步实时操控（同屏 1× 原速对比）
+
+同一套确定性开局棋盘，隔离的独立 Chrome 应用窗口。左侧 `turbo-mac-use` 单批执行 20 步方向键 + OCR 校验耗时 **`1.62 s`**（`~3.2 KB JSON`，`0 MB` 额外内存）；右侧传统 `screencapture` + JPEG Base64 + `PyAutoGUI` 逐帧循环仅本地就耗时 **`7.85 s`**（**慢 `4.9×`**，真实云端视觉代理还要叠加约 40–100 s 网络/推理延迟），并累计上传 **`1.46 MB`** 图片。
+
+<p align="center">
+  <img src="assets/demo-2048-compare.gif" width="840" alt="1x 原速实测对比：turbo-mac-use 1.62s 完成 Chrome 2048 连续 20 步操作，传统截图 PyAutoGUI 循环仅本地耗时 7.85s 并上传 1.46MB JPEG" />
+</p>
+
+### 2. Finder 原生面板批量重命名 5 张照片（1× 原速）
+
+单次 MCP 调用（`11` 步）完成全选 → 右键打开 Finder 原生**重新命名**面板 → 将 `IMG_4021..4025.png` 批量替换为 `trip-1..5.png` → 等待刷新并独立校验磁盘文件，总耗时 **`3.44 s`**。
+
+<p align="center">
+  <img src="assets/demo-finder-rename.gif" width="840" alt="1x 原速实测：turbo-mac-use 在 Finder 中 3.44s 批量重命名 5 张照片为 trip-1.png 至 trip-5.png" />
+</p>
+
+---
+
+## 核心架构
+
+<p align="center">
+  <img src="assets/architecture-zh.svg" width="880" alt="turbo-mac-use 核心架构图：系统 2 规划器单次调用原生 Swift 引擎，ScreenCaptureKit 抓取前台主屏，Apple Vision OCR + AX 融合，绿色快路径零额外内存，紫色按需 MLX JEV 兜底并在 180 秒闲置后自动归零内存" />
+</p>
 
 - **单次批量执行（`run_steps`）**：将 5–35+ 步连续 GUI 操作打包进**一次** MCP 或 CLI 调用，步骤之间零云端往返。
 - **真实前台主屏捕获（`ScreenCaptureKit`）**：直接抓取前台主屏并在内存中 `CGImage.cropping(to:)` 裁剪，彻底规避单窗口捕获在自绘/Qt/Electron 软件上常见的 `macOS is not rendering it` 死锁。
 - **Apple Vision OCR + 受限 AX 融合**：在 Apple Silicon 神经网络引擎上执行多语言 OCR（`zh-Hans` / `en-US` / `zh-Hant`）并融合受限无障碍树，输出精简编号 JSON 元素（体积比 1280px JPEG Base64 截图小约 **21.1×**）。
-- **子串级精确点击**：通过 `VNRecognizedText.boundingBox(for:)` 配合边界合法性校验，直接命中整行文字中的具体词坐标。
 - **混合快慢双路径 + 按需 MLX JEV**：
-  - 优先走本地精确/字面 OCR 与 AX 快路径（**0 MB 额外内存**，约 160–210 ms/步）。
-  - 仅在字面未命中时自动唤醒本地 **MLX JEV System One** 单前向传播决策服务（`Qwen2.5-1.5B-Instruct-4bit`，直接读取 logit softmax 概率，无需自回归生成）。
-  - **闲置 180 秒自动退出**：无请求时进程自动销毁，内存立即归零（**0 MB**）。
-- **零 API Key、零云端上传**：截图、OCR、硬件输入（`CGEvent`）与 JEV 推理 100% 在本地完成。
+  - 优先走本地字面 OCR 与 AX 快路径（**0 MB 额外内存**，约 160–210 ms/步）。
+  - 仅在字面未命中时自动唤醒本地 **MLX JEV System One** 单前向传播决策服务（`Qwen2.5-1.5B-Instruct-4bit`，热态 **`37–40 ms`**）。
+  - **闲置 180 秒自动退出**：无请求时进程自动销毁，内存立即归零（**`0 MB`**）。
+
+工程细节见 [docs/architecture.md](docs/architecture.md)（子串坐标映射、托盘辅助进程过滤 `liveFrontmostApp()`、绕过系统代理的 Loopback `URLSession`、单前向 logit 评分公式）。
 
 ---
 
-## 架构原理
-
-```mermaid
-flowchart LR
-    A["云端 / 本地 Agent（System 2 规划）"] -->|"1 次 MCP 调用: run_steps([...])"| B["turbo-mac-use（原生 Swift）"]
-    subgraph Local["100% 本地 Apple Silicon 运行"]
-        B --> C["ScreenCaptureKit + 内存裁剪"]
-        C --> D["Apple Vision OCR（中英）+ 受限 AX"]
-        D -->|"字面命中（快路径，0 MB 额外内存）"| E["CGEvent 硬件输入 / 剪贴板粘贴"]
-        D -->|"字面未命中（可选兜底）"| F["本地 Loopback MLX JEV（1.5B 4-bit）"]
-        F -->|"单前向 /choice 或 /noul"| E
-        F -.->|"闲置 180s 看门狗"| G["自动退出 -> 0 MB 内存"]
-    end
-    E --> H["精简 JSON 回执（失败可选附带标注图）"]
-    H --> A
-```
-
-更多工程细节见 [docs/architecture.md](docs/architecture.md)（坐标映射、托盘辅助进程过滤 `liveFrontmostApp()`、绕过系统代理的 Loopback `URLSession`、单前向 logit 评分公式）。
-
----
-
-## 基准对比（参考 OpenSkydive 双层评测框架）
+## 实测速度对比与基准测试
 
 测试环境：**Apple M5、16 GB 统一内存、macOS 27.3.1、1470×956 @2x Retina**。  
 脱敏原始数据：[bench/results_m5_16gb.json](bench/results_m5_16gb.json) · 详细方法论：[docs/benchmarks.md](docs/benchmarks.md)。
 
-### Layer 1：端到端真实工作流（真实挂钟耗时）
+<p align="center">
+  <img src="assets/benchmark-speed-zh.svg" width="880" alt="真实桌面任务速度与传输体积对比图" />
+</p>
 
-| 工作流 | 工具 / 模式 | 挂钟耗时 | 步数 / 轮次 | 结果与说明 |
+### Layer 1：真实桌面端到端工作流（挂钟耗时）
+
+| 工作流 | 工具 / 模式 | 挂钟耗时 | 步数 / 调用 | 独立校验与说明 |
 | --- | --- | ---: | --- | --- |
-| **计算器**（精确按钮点击，12 步） | **`turbo-mac-use` 纯 OCR/AX** | **2.12 s** (`2,121 ms`) | 12 步 / **1 次调用** | ✅ 校验 `56,088`，`0 MB` 额外内存 |
-| **计算器**（模糊+精确混合，8 步） | **`turbo-mac-use` 混合自动 JEV** | **5.61 s** (`5,611 ms`) | 8 步 / **1 次调用** | ✅ 校验 `36`（含首步冷唤醒 JEV `3.23 s`） |
-| **计算器**（`25×4`） | OpenSkydive 内置 Agent (`Mars-2.0 Flare`) | **12.64 s**（含启动 ~16 s） | 云端逐步循环 | ✅ 同机实测基线 |
-| **专业视频剪辑器**（35 步：冷启动 → 新建草稿 → 粘贴 300 字口播 → 选音色 → 合成 52s 语音 → 导出 MP3） | **`turbo-mac-use` 纯 OCR/AX** | **19.39 s** | 35 步 / **2 次调用** | ✅ 全流程通过，`0 MB` 额外内存 |
+| **2048 Chrome**（连续 20 步实时操控） | **`turbo-mac-use` 批量** | **1.62 s** (`1,617 ms`) | 20 步 / **1 次调用** | ✅ `20/20`，`Score 136`，`~3.2 KB` JSON，`0 MB` 额外内存 |
+| **2048 Chrome**（同棋盘，同机） | 传统截图 + PyAutoGUI（仅本地） | **7.85 s** (`7,850 ms`) | 20 次截图 + 按键 | ⚠️ **本地慢 `4.9×`**，累计上传 `1.46 MB` JPEG（云端另 +40–100 s） |
+| **Finder 批量重命名**（5 张照片原生面板） | **`turbo-mac-use` 批量** | **3.44 s** (`3,436 ms`) | 11 步 / **1 次调用** | ✅ 磁盘校验通过：`trip-1.png` .. `trip-5.png` |
+| **专业视频剪辑器**（35 步：冷启 → 建稿 → 粘贴 300 字 → 选音色 → 合成 52s 配音 → 导出 MP3） | **`turbo-mac-use` 纯 OCR/AX** | **19.39 s** | 35 步 / **2 次调用** | ✅ 全流程通过，`0 MB` 额外内存 |
 | **专业视频剪辑器**（35 步，同流程） | **`turbo-mac-use` 混合 + 冷唤醒 `wait_noul`** | **22.18 s** | 35 步 / **2 次调用** | ✅ 全流程通过（`wait_noul` `p_yes=0.86`） |
-| **专业视频剪辑器**（同机同软件） | OpenSkydive 内置 Agent | **卡死 >4 min** | 31 步中止 | ❌ 隐藏窗口 `ScreenCaptureKit` 报错；消耗 49/200 免费额度 |
-| **专业视频剪辑器**（同机同软件） | OpenSkydive MCP 逐步调用 | **~11 min** | 15+ 云端回合 | ⚠️ 耗时被 20–55 s/轮的云端往返主导 |
+| **专业视频剪辑器**（同机同软件） | 云端视觉桌面代理（窗口抓图） | **卡死 >240 s** | 31 步中止 | ❌ 隐藏窗口 `ScreenCaptureKit` 报错 |
+| **专业视频剪辑器**（同机同软件） | 云端逐轮 MCP 循环 | **~660 s（约 11 min）** | 15+ 云端回合 | ⚠️ 耗时被 20–55 s/轮的云端往返主导 |
 
 ### Layer 2：隔离硬件与物理探针
 
@@ -70,8 +77,6 @@ flowchart LR
 | **`turbo-mac-use` 前台窗口** | 100 ms | 132 ms | 39 ms | **336 ms** | 29 | **2.80 KB** JSON | ~718 |
 | 传统 `screencapture` + JPEG Q80 (1280px) + Base64 | — | — | — | 121.5 ms（仅本地） | — | **144.8 KB** base64 | 图像 Token |
 
-> 相比传统截图 Base64 方案，全屏结构化 JSON 体积缩小 **21.1×**，同时避免高昂的视觉 Token 开销与云端 VLM 延迟。
-
 #### 2B. 本地 MLX JEV 决策探针（`Qwen2.5-1.5B-Instruct-4bit`）
 
 | 指标 / 探针 | 实测结果 | 说明 |
@@ -80,15 +85,15 @@ flowchart LR
 | 激活态内存（MLX 常驻） | `1,076.8 MB` | Apple Silicon 统一内存，4-bit 量化 |
 | 冷唤醒 + 首次 `/choice` | `2,157.8 ms` | 命中正确（`true`） |
 | 热态 `/choice`（3 组中英 GUI 语义） | **3/3 正确**，**`37–40 ms`** | 置信度 `0.9994–1.0000` |
-| 安全拒答探针（目标不存在） | `choice_id="3"`，conf **`0.638`**（`38 ms`） | 如实记录：1.5B 模型未直接输出 `NONE`，但 **`0.638 < 0.65` 默认兜底阈值**，`Runner.swift` 仍会安全拒点 |
+| 安全拒答探针（目标不存在） | `choice_id="3"`，conf **`0.638`**（`38 ms`） | 如实记录：1.5B 未直接输出 `NONE`，但 **`0.638 < 0.65` 默认兜底阈值**，仍会安全拒点 |
 | 热态 `/noul`（导出 45% 负样本） | ✅ `false`（`prob_yes=0.0018`，`33 ms`） | 准确拦截进行中状态 |
-| 热态 `/noul`（极短完成文案正样本） | ⚠️ `false`（`prob_yes=0.4883`，`34 ms`） | 极短合成文案处于临界值；在真实弹窗完整上下文中更准（`p_yes=0.86`） |
+| 热态 `/noul`（极短完成文案正样本） | ⚠️ `false`（`prob_yes=0.4883`，`34 ms`） | 极短合成文案处于临界值；在完整弹窗上下文中更准（`p_yes=0.86`） |
 
 ---
 
 ## 功能与架构对比矩阵
 
-| 特性 | **`turbo-mac-use`** | OpenSkydive | Peekaboo | `mcp-server-macos-use` | `macos-ui-automation-mcp` | 传统 PyAutoGUI / 截图 MCP |
+| 特性 | **`turbo-mac-use`** | 云端视觉代理（窗口抓图） | Peekaboo | `mcp-server-macos-use` | `macos-ui-automation-mcp` | 传统 PyAutoGUI / 截图 MCP |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **原生 Swift / macOS 二进制** | ✅ | 应用+运行时 | ✅ | ✅ | Python / AX | Python |
 | **感知与定位机制** | **Vision OCR + 受限 AX + 可选 JEV** | 窗口抓图 + VLM | AX + 标注截图 + VQA | AX 树 | AX 树 | 纯像素截图 |
@@ -129,12 +134,6 @@ MCP 配置（Antigravity / Claude Desktop / Cursor）：
     }
   }
 }
-```
-
-复现基准测试（仅输出脱敏聚合指标，结束自动卸载 JEV 归零内存并关闭计算器）：
-
-```bash
-python3 bench/benchmark.py
 ```
 
 ## 安全说明

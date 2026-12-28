@@ -19,5 +19,10 @@ jev/.venv/
 *.mp4
 *.log
 
+# Track repository visual assets (architecture SVGs, benchmark charts, demo GIFs)
+!assets/
+!assets/*.svg
+!assets/*.gif
+
 # Raw unredacted benchmark outputs
 bench/*.raw.json

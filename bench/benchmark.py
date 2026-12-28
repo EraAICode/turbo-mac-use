@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproducible, anonymized Layer 1 & Layer 2 benchmark suite for turbo-mac-use.
 
-Modeled on OpenSkydive's two-layer benchmark scorecard:
+Two-layer benchmark suite:
 - Layer 1: End-to-end native macOS workflows measured against real wall-clock time.
 - Layer 2: Isolated perception, payload, decision-model, and safe-refusal diagnostics.
 
@@ -426,7 +426,7 @@ def main() -> int:
 
     results: Dict[str, Any] = {
         "benchmark_version": "1.0.0",
-        "methodology": "OpenSkydive-style Layer 1 (end-to-end wall-clock) & Layer 2 (isolated perception/decision/refusal probes)",
+        "methodology": "Two-layer benchmark suite: Layer 1 (end-to-end real-world wall-clock workflows) & Layer 2 (isolated perception, payload, decision, and refusal probes)",
         "anonymized": True,
     }
 
