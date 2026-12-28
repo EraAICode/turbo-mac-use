@@ -23,6 +23,7 @@ jev/.venv/
 !assets/
 !assets/*.svg
 !assets/*.gif
+!assets/*.png
 
 # Raw unredacted benchmark outputs
 bench/*.raw.json

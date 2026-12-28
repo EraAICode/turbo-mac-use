@@ -83,6 +83,17 @@ See [docs/architecture.md](docs/architecture.md) and [docs/benchmarks.md](docs/b
 
 ## Quick Start
 
+### Option A: Prebuilt `v1.0.0` Binary (Apple Silicon, fastest)
+
+```bash
+curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.0/turbo-mac-use-v1.0.0-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
+tar -xzf turbo-mac-use.tar.gz
+xattr -dr com.apple.quarantine turbo-mac-use-v1.0.0-macos-arm64
+./turbo-mac-use-v1.0.0-macos-arm64/bin/turbo-mac-use doctor
+```
+
+### Option B: Build from Source
+
 ```bash
 git clone https://github.com/EraAICode/turbo-mac-use.git
 cd turbo-mac-use
