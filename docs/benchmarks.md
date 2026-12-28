@@ -50,6 +50,15 @@ Same deterministic starting board in an isolated Chrome app window (`440×560`).
 
 ---
 
+## Suite D: Finder Batch Rename (5 Photos, Disk Verified)
+
+Both tools drive Finder's native Rename sheet (`IMG_4021..4025.png` → `trip-1..5.png`) and pass independent disk verification:
+
+- **`turbo-mac-use v1.0.0`**: **`3,444 ms` (`3.44 s`)**, **`1` call** (`run --json`, 11 steps).
+- **`openclaw/Peekaboo v4.11.1`**: **`6,067 ms` (`6.07 s`)**, **`9` calls** (`press cmd+a`, `menu click`, `see`, `set-value`, `see`, `set-value`, `see`, `click`, `see`) — **`1.8×` slower** and **`9×` more calls** because Peekaboo invalidates its snapshot after each mutation.
+
+---
+
 ## Layer 2: Payload & Local MLX JEV Diagnostics
 
 - **Full-screen structured JSON vs JPEG Base64**: `6.85 KB` JSON (`499 ms` median) vs `144.8 KB` JPEG Q80 Base64 (**`21.1×` smaller**).

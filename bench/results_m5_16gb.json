@@ -88,10 +88,16 @@
   },
   "suite_d_finder_batch_rename": {
     "turbo_mac_use_v1_0_0": {
-      "ms": 3436,
+      "ms": 3444,
       "steps": 11,
       "calls": 1,
       "disk_verified": true
+    },
+    "peekaboo_v4_11_1": {
+      "ms": 6067,
+      "calls": 9,
+      "disk_verified": true,
+      "note": "Requires fresh see after each mutation due to snapshot invalidation"
     }
   },
   "layer2_perception": {

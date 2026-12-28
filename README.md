@@ -22,12 +22,15 @@ Exact same deterministic board, official arm64 release binaries, **zero API keys
   <img src="assets/demo-2048-3way.gif" width="900" alt="Head-to-head 1x live benchmark comparing turbo-mac-use (1.58s, 1 call) vs openclaw/Peekaboo v4.11.1 (4.82s, 2 calls) vs vercel-labs/agent-desktop v1.4.1 (3.57s, 21 calls) on 2048" />
 </p>
 
-### 2. Finder — Batch Rename 5 Photos via Native Rename Sheet (1× Speed)
+### 2. Finder — Batch Rename 5 Photos (Side-by-Side 1× Speed)
 
-Opens Finder's native **Rename** sheet in **1 single MCP call** (`11` steps), replaces `IMG_402` → `trip-` across `IMG_4021..4025.png`, and verifies `trip-1.png` .. `trip-5.png` on disk in **`3.44 s`**.
+Both tools drive Finder's native **Rename** sheet (`IMG_4021..4025.png` → `trip-1..5.png`) and independently verify all 5 renamed files on disk:
+
+- **`turbo-mac-use` v1.0.0** (Swift, 1 batch call): **`3.44 s`** (`1` MCP call)
+- **`openclaw/Peekaboo` v4.11.1** (`5.7k ⭐`, Swift, `see → act → see` loop): **`6.07 s`** (`9` CLI calls — **`1.8×` slower**, **`9×` more calls** because snapshots invalidate after each mutation)
 
 <p align="center">
-  <img src="assets/demo-finder-rename.gif" width="840" alt="Real 1x speed demo: turbo-mac-use batch renames 5 photos in Finder from IMG_4021..4025.png to trip-1..5.png in 3.44s" />
+  <img src="assets/demo-finder-compare.gif" width="900" alt="Head-to-head 1x live comparison: turbo-mac-use (3.44s, 1 call) vs openclaw/Peekaboo v4.11.1 (6.07s, 9 calls) batch renaming 5 photos in Finder" />
 </p>
 
 ---
@@ -48,6 +51,7 @@ Anonymized raw JSON: [bench/results_m5_16gb.json](bench/results_m5_16gb.json) ·
 | **Language / GitHub Stars** | Swift | Rust (`29.7k ⭐`) | Swift (`5.7k ⭐`) | Rust (`6.8k ⭐`) |
 | **Binary Size (arm64)** | **`0.49 MB`** | `4.7 MB` (incl. helper) | `38 MB` | `15.2 MB` |
 | **2048 (20 moves + readback)** | **`1.58 s` (1 call)** | `3.57 s` (21 calls) | `4.82 s` (2 calls) | — *(daemon/MCP)* |
+| **Finder Batch Rename (5 photos, disk verified)** | **`3.44 s` (1 call)** | — *(no right-click sheet)* | `6.07 s` (9 calls) | — |
 | **Custom-Drawn Canvas (12 pixel buttons)** | **`12/12 ✓`** (`515 ms`) | `0/12` (`2,238 ms`) | `0/12` (`470 ms`, needs VQA) | — *(vision model)* |
 | **Click pixel-only `"Export MP3"`** | **`EXPORTED ✓` (`1.04 s`)** | ❌ Not in AX tree | ❌ Needs VQA | — |
 | **Native Finder Scan (N=5 median)** | `421.5 ms` (`10.5 KB`) | **`155.8 ms`** (`8.4 KB`) | `421.7 ms` (`40.3 KB`) | — |

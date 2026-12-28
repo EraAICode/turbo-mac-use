@@ -22,12 +22,15 @@
   <img src="assets/demo-2048-3way.gif" width="900" alt="三路开源项目 1x 原速实测对比：turbo-mac-use 1.58s vs openclaw/Peekaboo 4.82s vs vercel-labs/agent-desktop 3.57s" />
 </p>
 
-### 2. Finder 原生面板批量重命名 5 张照片（1× 原速）
+### 2. Finder 批量重命名 5 张照片（同屏 1× 原速对比）
 
-单次 MCP 调用（`11` 步）完成全选 → 右键打开 Finder 原生**重新命名**面板 → `IMG_4021..4025.png` 批量改为 `trip-1..5.png` → 等待刷新并完成磁盘校验，总耗时 **`3.44 s`**。
+双方均操作 Finder 原生**重新命名**面板（`IMG_4021..4025.png` → `trip-1..5.png`），并独立校验磁盘 5 个文件全部重命名成功：
+
+- **`turbo-mac-use` v1.0.0**（Swift，单次批量）：**`3.44 s`**（`1` 次 MCP 调用）
+- **`openclaw/Peekaboo` v4.11.1**（`5.7k ⭐`，Swift，`see → act → see` 多轮循环）：**`6.07 s`**（`9` 次 CLI 调用，**慢 `1.8×`**，调用次数多 **`9×`**，因每次修改后 snapshot 都会失效需重新扫描）
 
 <p align="center">
-  <img src="assets/demo-finder-rename.gif" width="840" alt="1x 原速实测：turbo-mac-use 在 Finder 中 3.44s 批量重命名 5 张照片为 trip-1.png 至 trip-5.png" />
+  <img src="assets/demo-finder-compare.gif" width="900" alt="Finder 批量重命名 1x 原速实测对比：turbo-mac-use 3.44s (1次调用) vs openclaw/Peekaboo v4.11.1 6.07s (9次调用)" />
 </p>
 
 ---
@@ -46,6 +49,7 @@
 | **语言 / GitHub Stars** | Swift | Rust (`29.7k ⭐`) | Swift (`5.7k ⭐`) | Rust (`6.8k ⭐`) |
 | **arm64 二进制体积** | **`0.49 MB`** | `4.7 MB`（含 helper） | `38 MB` | `15.2 MB` |
 | **2048（20 步 + 回读）** | **`1.58 s`（1 次调用）** | `3.57 s`（21 次调用） | `4.82 s`（2 次调用） | — *(daemon/MCP)* |
+| **Finder 批量重命名（5 张照片，磁盘校验）** | **`3.44 s`（1 次调用）** | — *(右键菜单未弹出)* | `6.07 s`（9 次调用） | — |
 | **自绘 Canvas 12 按钮定位** | **`12/12 ✓`**（`515 ms`） | `0/12`（`2,238 ms`） | `0/12`（`470 ms`，需 VQA） | — *(视觉模型)* |
 | **点击纯像素 `Export MP3`** | **`EXPORTED ✓`（`1.04 s`）** | ❌ AX 树不可见 | ❌ 需外接 VQA | — |
 | **Finder 原生扫描（N=5）** | `421.5 ms`（`10.5 KB`） | **`155.8 ms`**（`8.4 KB`） | `421.7 ms`（`40.3 KB`） | — |
