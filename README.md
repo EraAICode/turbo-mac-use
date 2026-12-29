@@ -1,8 +1,10 @@
-# turbo-mac-use
+# turbo-mac-use — Turbo Edition macOS Computer Use
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**Ultra-fast native Apple Silicon Swift macOS Computer Use engine (`499 KB` binary, MCP + CLI) with hybrid Apple Vision OCR, bounded Accessibility Tree fusion, single-call batch execution, and an on-demand local MLX JEV decision model (`0 MB` idle RAM).**
+**Turbo Edition native Apple Silicon Swift macOS Computer Use engine (`499 KB` binary, MCP + CLI) with hybrid Apple Vision OCR, bounded Accessibility Tree fusion, single-call batch execution, and an on-demand local MLX JEV decision model (`0 MB` idle RAM).**
+
+> ⚡ **Why Turbo Edition?** `499 KB` zero-dependency Swift binary · **1 MCP call** for multi-step batches (**0** cloud round-trips between steps) · Apple Vision ANE OCR (`12/12` on pixel-only Canvas) · optional MLX JEV with **`0 MB`** idle RAM.
 
 Zero external API keys required. Head-to-head benchmarked on the same Apple M5 Mac against official arm64 releases of **`vercel-labs/agent-desktop` v1.4.1** (`29.7k ⭐`), **`openclaw/Peekaboo` v4.11.1** (`5.7k ⭐`), and **`lymvista/DeskDive` v0.5.2** (`6.8k ⭐`).
 

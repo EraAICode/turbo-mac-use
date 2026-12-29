@@ -1,8 +1,10 @@
-# turbo-mac-use
+# turbo-mac-use — macOS Computer Use 极速版
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
-**面向 Apple Silicon 的极速原生 Swift macOS Computer Use 引擎（`499 KB` 二进制，MCP + CLI）：融合 Apple Vision OCR、受限 Accessibility 树、单次批量执行（`run_steps`）以及按需唤醒、闲置归零内存（`0 MB`）的本地 MLX JEV 决策模型。**
+**专为速度而生的 Apple Silicon 原生 Swift macOS Computer Use 极速版（`499 KB` 二进制，MCP + CLI）：融合 Apple Vision OCR、受限 Accessibility 树、单次批量执行（`run_steps`）以及按需唤醒、闲置归零内存（`0 MB`）的本地 MLX JEV 决策模型。**
+
+> ⚡ **为什么叫极速版？** `499 KB` 零依赖原生 Swift · **1 次 MCP 调用**跑完多步流程（步骤间 **0 次**云端往返）· Apple Vision ANE 本地 OCR（自绘界面 `12/12` 命中）· 可选 MLX JEV 闲置 **`0 MB`** 内存。
 
 零外部 API Key。在同一台 Apple M5 Mac 上直接与 GitHub 头部开源项目官方 arm64 发行版实测对标：**`vercel-labs/agent-desktop` v1.4.1（`29.7k ⭐`）**、**`openclaw/Peekaboo` v4.11.1（`5.7k ⭐`）** 与 **`lymvista/DeskDive` v0.5.2（`6.8k ⭐`）**。
 
