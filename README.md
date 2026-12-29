@@ -1,5 +1,7 @@
 # turbo-mac-use — Turbo Edition macOS Computer Use
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-eraaicode-turbo-mac-use-6f064c51/badge.svg)](https://www.tensorblock.co/mcp/servers/github-eraaicode-turbo-mac-use-6f064c51)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **Turbo Edition native Apple Silicon Swift macOS Computer Use engine (`499 KB` binary, MCP + CLI) with hybrid Apple Vision OCR, bounded Accessibility Tree fusion, single-call batch execution, and an on-demand local MLX JEV decision model (`0 MB` idle RAM).**
