@@ -171,7 +171,7 @@ func ensureJevRunning(timeoutSec: TimeInterval = 45.0) -> (ok: Bool, wakeMs: Int
 
     let deadline = Date().addingTimeInterval(timeoutSec)
     while Date() < deadline && gCancelled == 0 {
-        usleep(250_000)
+        usleep(100_000)
         let cur = jevHealth(timeoutSec: 1.0)
         if cur.ok && (cur.loaded == true) {
             return (true, elapsedMs(since: t0), "jev woke in \(elapsedMs(since: t0))ms (rss=\(cur.rss_mb ?? 0)MB)")

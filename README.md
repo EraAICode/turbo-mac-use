@@ -101,13 +101,13 @@ See [docs/architecture.md](docs/architecture.md) and [docs/benchmarks.md](docs/b
 
 ## Quick Start
 
-### Option A: Prebuilt `v1.0.1` Binary (Apple Silicon, fastest)
+### Option A: Prebuilt `v1.0.2` Binary (Apple Silicon, fastest)
 
 ```bash
-curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.1/turbo-mac-use-v1.0.1-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
+curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.2/turbo-mac-use-v1.0.2-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
 tar -xzf turbo-mac-use.tar.gz
-xattr -dr com.apple.quarantine turbo-mac-use-v1.0.1-macos-arm64
-./turbo-mac-use-v1.0.1-macos-arm64/bin/turbo-mac-use doctor
+xattr -dr com.apple.quarantine turbo-mac-use-v1.0.2-macos-arm64
+./turbo-mac-use-v1.0.2-macos-arm64/bin/turbo-mac-use doctor
 ```
 
 ### Option B: Build from Source

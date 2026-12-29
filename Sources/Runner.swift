@@ -3,26 +3,43 @@ import CoreGraphics
 
 var gCancelled: sig_atomic_t = 0
 
+private func elementsFingerprint(_ elements: [UIElement]) -> String {
+    return elements
+        .map { "\($0.source)|\($0.text)|\($0.x / 12)|\($0.y / 12)" }
+        .sorted()
+        .joined(separator: ";")
+}
+
 private func runJevClickFallback(
     intent: String,
     step: StepSpec,
     effectiveRegion: CGRect?,
     defaultMinConf: Double,
-    tag: String
+    tag: String,
+    preScanned: (frontApp: String?, elements: [UIElement])? = nil
 ) -> (ok: Bool, detail: String) {
     let minConf = step.min_conf ?? defaultMinConf
-    let scan = scanScreen(
-        region: effectiveRegion,
-        frontWindow: false,
-        includeAX: step.include_ax ?? true,
-        screenshot: false,
-        annotate: false,
-        fast: step.fast ?? false
-    )
-    guard scan.ok else {
-        return (false, "scan_failed: \(scan.error ?? "unknown")")
+    let frontApp: String?
+    let elements: [UIElement]
+    if let pre = preScanned, !pre.elements.isEmpty {
+        frontApp = pre.frontApp
+        elements = pre.elements
+    } else {
+        let scan = scanScreen(
+            region: effectiveRegion,
+            frontWindow: false,
+            includeAX: step.include_ax ?? true,
+            screenshot: false,
+            annotate: false,
+            fast: step.fast ?? false
+        )
+        guard scan.ok else {
+            return (false, "scan_failed: \(scan.error ?? "unknown")")
+        }
+        frontApp = scan.front_app
+        elements = scan.elements
     }
-    let candidates = selectCandidatesForJev(elements: scan.elements, intent: intent, limit: 25)
+    let candidates = selectCandidatesForJev(elements: elements, intent: intent, limit: 25)
     guard !candidates.isEmpty else {
         return (false, "no_ui_candidates")
     }
@@ -30,7 +47,7 @@ private func runJevClickFallback(
         let label = el.role.map { "\(el.text) [\($0)]" } ?? el.text
         return JevOption(id: "\(el.id)", label: label)
     }
-    let state = "App: \(scan.front_app ?? "unknown")\n" + compactElementsState(candidates, limit: 25)
+    let state = "App: \(frontApp ?? "unknown")\n" + compactElementsState(candidates, limit: 25)
     let res = jevChoose(state: state, instruction: intent, options: opts, allowNone: true)
     guard res.ok, let cid = res.choice_id else {
         return (false, "jev_error: \(res.error ?? "unknown")")
@@ -178,22 +195,66 @@ func runBatch(
             }
             let timeout = step.timeout_ms ?? 3000
             let poll = max(100, step.poll_ms ?? 250)
+            let allowJev = (op == "click_text") && (step.fallback_jev ?? !(step.exact ?? false))
             var found: TextMatch? = nil
+            var lastFP = ""
+            var stablePolls = 0
+            var lastJevTriedFP: String? = nil
+            var lastJevFailure: String? = nil
+            var latestScan: (frontApp: String?, elements: [UIElement])? = nil
+            var earlyJevDone = false
+
             while elapsedMs(since: sStart) < timeout && gCancelled == 0 {
-                if let m = findTextMatch(
+                let probe = findTextMatchWithElements(
                     query: query,
                     exact: step.exact ?? false,
                     occurrence: step.occurrence ?? 0,
                     region: effectiveRegion,
                     includeAX: step.include_ax ?? true,
                     fast: step.fast ?? false
-                ) {
+                )
+                if let m = probe.match {
                     found = m
                     break
                 }
-                usleep(useconds_t(poll * 1000))
+                if allowJev {
+                    latestScan = (probe.frontApp, probe.elements)
+                    if !probe.elements.isEmpty {
+                        let fp = elementsFingerprint(probe.elements)
+                        if fp == lastFP {
+                            stablePolls += 1
+                        } else {
+                            lastFP = fp
+                            stablePolls = 1
+                        }
+                        if stablePolls >= 2 && fp != lastJevTriedFP {
+                            lastJevTriedFP = fp
+                            let fb = runJevClickFallback(
+                                intent: query,
+                                step: step,
+                                effectiveRegion: effectiveRegion,
+                                defaultMinConf: 0.65,
+                                tag: "clicked (jev-fallback)",
+                                preScanned: latestScan
+                            )
+                            if fb.ok {
+                                ok = true; detail = fb.detail; earlyJevDone = true
+                                break
+                            }
+                            lastJevFailure = fb.detail
+                        }
+                    } else {
+                        lastFP = ""
+                        stablePolls = 0
+                    }
+                }
+                let remaining = timeout - elapsedMs(since: sStart)
+                if remaining <= 0 { break }
+                usleep(useconds_t(min(poll, remaining) * 1000))
             }
-            if let m = found {
+            if earlyJevDone {
+                // Already handled by early JEV fallback
+            } else if let m = found {
                 let ox = (step.offset?.count == 2) ? step.offset![0] : 0
                 let oy = (step.offset?.count == 2) ? step.offset![1] : 0
                 let tx = Double(m.x + ox)
@@ -206,15 +267,22 @@ func runBatch(
                     detail = "clicked '\(m.text)' (\(m.source)) at (\(Int(tx)),\(Int(ty)))"
                 }
                 ok = true
-            } else if op == "click_text" && (step.fallback_jev ?? !(step.exact ?? false)) {
-                let fb = runJevClickFallback(
-                    intent: query,
-                    step: step,
-                    effectiveRegion: effectiveRegion,
-                    defaultMinConf: 0.65,
-                    tag: "clicked (jev-fallback)"
-                )
-                ok = fb.ok; detail = fb.detail
+            } else if allowJev {
+                if let ls = latestScan, !ls.elements.isEmpty,
+                   elementsFingerprint(ls.elements) == lastJevTriedFP,
+                   let fail = lastJevFailure {
+                    ok = false; detail = fail
+                } else {
+                    let fb = runJevClickFallback(
+                        intent: query,
+                        step: step,
+                        effectiveRegion: effectiveRegion,
+                        defaultMinConf: 0.65,
+                        tag: "clicked (jev-fallback)",
+                        preScanned: latestScan
+                    )
+                    ok = fb.ok; detail = fb.detail
+                }
             } else {
                 ok = false; detail = "text_not_found: '\(query)'"
             }

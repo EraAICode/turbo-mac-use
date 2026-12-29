@@ -290,23 +290,39 @@ struct TextMatch {
     let h: Int
 }
 
-func findTextMatch(
+private func expandedContextRegion(for region: CGRect?) -> CGRect? {
+    guard let r = region else { return nil }
+    guard r.width < 320 || r.height < 180 else { return r }
+    let metrics = displayMetrics()
+    let displayRect = CGRect(x: 0, y: 0, width: metrics.width, height: metrics.height)
+    let expanded = r.insetBy(dx: -100, dy: -60).intersection(displayRect)
+    return (!expanded.isNull && expanded.width > 1 && expanded.height > 1) ? expanded : r
+}
+
+func findTextMatchWithElements(
     query: String,
     exact: Bool = false,
     occurrence: Int = 0,
     region: CGRect? = nil,
     includeAX: Bool = true,
     fast: Bool = false
-) -> TextMatch? {
+) -> (match: TextMatch?, frontApp: String?, elements: [UIElement]) {
     let qNorm = normalizeText(query)
-    guard !qNorm.isEmpty else { return nil }
+    guard !qNorm.isEmpty else { return (nil, nil, []) }
 
-    if let (img, logicalRect, _) = try? captureForegroundDisplay(region: region) {
+    let frontApp = liveFrontmostApp()?.localizedName
+    let ocrRegion = expandedContextRegion(for: region)
+    var filteredLines: [OCRLine] = []
+
+    if let (img, logicalRect, _) = try? captureForegroundDisplay(region: ocrRegion) {
         let lines = runVisionOCR(image: img, logicalRect: logicalRect, fast: fast)
+        filteredLines = (region == nil) ? lines : lines.filter { line in
+            region!.contains(CGPoint(x: line.box.midX, y: line.box.midY))
+        }
         var exactMatches: [TextMatch] = []
         var subMatches: [TextMatch] = []
 
-        for line in lines {
+        for line in filteredLines {
             let lineNorm = normalizeText(line.text)
             if lineNorm == qNorm {
                 exactMatches.append(TextMatch(
@@ -342,18 +358,18 @@ func findTextMatch(
 
         let candidates = !exactMatches.isEmpty ? exactMatches : subMatches
         if !candidates.isEmpty {
-            if occurrence < 0 { return candidates.last }
-            if occurrence < candidates.count { return candidates[occurrence] }
-            return candidates.last
+            let picked = (occurrence < 0) ? candidates.last : (occurrence < candidates.count ? candidates[occurrence] : candidates.last)
+            return (picked, frontApp, [])
         }
     }
 
+    var filteredAX: [UIElement] = []
     if includeAX {
         let ax = readFrontmostAX(maxElements: 240, timeBudgetMs: 180)
+        filteredAX = (region == nil) ? ax : ax.filter { region!.contains(CGPoint(x: $0.x, y: $0.y)) }
         var exactMatches: [TextMatch] = []
         var subMatches: [TextMatch] = []
-        for el in ax {
-            if let r = region, !r.contains(CGPoint(x: el.x, y: el.y)) { continue }
+        for el in filteredAX {
             let n = normalizeText(el.text)
             if n == qNorm {
                 exactMatches.append(TextMatch(source: "ax", text: el.text, x: el.x, y: el.y, w: el.w, h: el.h))
@@ -363,12 +379,31 @@ func findTextMatch(
         }
         let candidates = !exactMatches.isEmpty ? exactMatches : subMatches
         if !candidates.isEmpty {
-            if occurrence < 0 { return candidates.last }
-            if occurrence < candidates.count { return candidates[occurrence] }
-            return candidates.last
+            let picked = (occurrence < 0) ? candidates.last : (occurrence < candidates.count ? candidates[occurrence] : candidates.last)
+            return (picked, frontApp, [])
         }
     }
-    return nil
+
+    let merged = mergeElements(ocrLines: filteredLines, axElements: filteredAX)
+    return (nil, frontApp, merged)
+}
+
+func findTextMatch(
+    query: String,
+    exact: Bool = false,
+    occurrence: Int = 0,
+    region: CGRect? = nil,
+    includeAX: Bool = true,
+    fast: Bool = false
+) -> TextMatch? {
+    return findTextMatchWithElements(
+        query: query,
+        exact: exact,
+        occurrence: occurrence,
+        region: region,
+        includeAX: includeAX,
+        fast: fast
+    ).match
 }
 
 func scanScreen(

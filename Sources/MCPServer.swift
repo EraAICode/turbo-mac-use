@@ -115,7 +115,7 @@ func runMCPServer() {
                     "result": [
                         "protocolVersion": clientVersion,
                         "capabilities": ["tools": [String: Any]()],
-                        "serverInfo": ["name": "turbo-mac-use", "version": "1.0.1"],
+                        "serverInfo": ["name": "turbo-mac-use", "version": "1.0.2"],
                         "instructions": mcpServerInstructions
                     ]
                 ])

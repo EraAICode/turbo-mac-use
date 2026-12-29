@@ -92,13 +92,13 @@
 
 ## 快速开始
 
-### 方式一：直接下载预编译 `v1.0.1`（Apple Silicon，推荐）
+### 方式一：直接下载预编译 `v1.0.2`（Apple Silicon，推荐）
 
 ```bash
-curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.1/turbo-mac-use-v1.0.1-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
+curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.2/turbo-mac-use-v1.0.2-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
 tar -xzf turbo-mac-use.tar.gz
-xattr -dr com.apple.quarantine turbo-mac-use-v1.0.1-macos-arm64
-./turbo-mac-use-v1.0.1-macos-arm64/bin/turbo-mac-use doctor
+xattr -dr com.apple.quarantine turbo-mac-use-v1.0.2-macos-arm64
+./turbo-mac-use-v1.0.2-macos-arm64/bin/turbo-mac-use doctor
 ```
 
 ### 方式二：源码编译

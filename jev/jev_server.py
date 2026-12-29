@@ -58,7 +58,23 @@ class JevEngine:
         t0 = time.monotonic()
         sys.stderr.write(f"[jev_server] Loading model {self.model_id}...\n")
         sys.stderr.flush()
-        model, tokenizer = mlx_lm.load(self.model_id)
+        prev_offline = os.environ.get("HF_HUB_OFFLINE")
+        try:
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            model, tokenizer = mlx_lm.load(self.model_id)
+        except Exception as e:
+            sys.stderr.write(f"[jev_server] Local cache miss ({e.__class__.__name__}), retrying online...\n")
+            sys.stderr.flush()
+            if prev_offline is None:
+                os.environ.pop("HF_HUB_OFFLINE", None)
+            else:
+                os.environ["HF_HUB_OFFLINE"] = prev_offline
+            model, tokenizer = mlx_lm.load(self.model_id)
+        else:
+            if prev_offline is None:
+                os.environ.pop("HF_HUB_OFFLINE", None)
+            else:
+                os.environ["HF_HUB_OFFLINE"] = prev_offline
         self.model = model
         self.tokenizer = tokenizer
         for tok in ["0", "Y", "N"] + LETTERS + DIGITS:
