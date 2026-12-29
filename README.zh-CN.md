@@ -1,5 +1,7 @@
 # turbo-mac-use — macOS Computer Use 极速版
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-eraaicode-turbo-mac-use-6f064c51/badge.svg)](https://www.tensorblock.co/mcp/servers/github-eraaicode-turbo-mac-use-6f064c51)
+
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **专为速度而生的 Apple Silicon 原生 Swift macOS Computer Use 极速版（`499 KB` 二进制，MCP + CLI）：融合 Apple Vision OCR、受限 Accessibility 树、单次批量执行（`run_steps`）以及按需唤醒、闲置归零内存（`0 MB`）的本地 MLX JEV 决策模型。**
