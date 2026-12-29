@@ -37,17 +37,17 @@ Both tools drive Finder's native **Rename** sheet (`IMG_4021..4025.png` → `tri
 
 ### 3. Custom-Drawn Video Editor (Jianying Pro / CapCut CN) — 1-Call Batch (1× Real Speed)
 
-A real-world 28-step UI workflow inside a heavily custom-drawn desktop video editor (create draft → drag text clip to timeline → paste 250-char script → open TTS tab → search & select voice → start TTS → open export modal → enter filename → confirm export), executed via **`1` `run_steps` MCP call** with **`0` cloud screenshots** and **live on-demand local MLX JEV rescue** (redacted 1× recording):
+A real-world 28-step UI workflow inside a heavily custom-drawn desktop video editor (create draft → drag text clip to timeline → paste 250-char script → open TTS tab → search & select voice → start TTS → open export modal → enter filename → confirm export), executed via **`1` `run_steps` MCP call** with **`0` cloud screenshots** and **`0 MB` JEV RAM** (redacted 1× recording, **`v1.0.2`**):
 
-- **Pure MCP UI Automation Time (start → final confirm click)**: **`17.09 s`** (`1` MCP call, `28` UI steps)
-  - **OCR/AX Fast Path (`27` steps)**: **`9.02 s`** (`7.55 s` draft + drag + paste + voice select; `1.47 s` export modal + filename; `0 MB` JEV RAM)
-  - **On-Demand Local MLX JEV Fallback (`1` step)**: **`8.06 s`** (first-time cold load from `0 MB` RAM + `83 ms` forward pass → clicks `ExportOkBtn`, `conf=1.00`, zero cloud round-trip)
-- **Excluded App Wait Time** *(not MCP execution)*: App cloud TTS synthesis (`2.91 s`) + MP3 export encoding (`1.24 s`).
+- **Pure MCP UI Automation Time (start → final confirm click)**: **`8.80 s`** (`1` MCP call, `28` UI steps, **100% OCR/AX fast path**)
+  - **Phase 1 (`21` steps)**: **`7.15 s`** (create draft + drag text + paste 250 chars + search/select voice + start TTS)
+  - **Phase 2 (`7` steps)**: **`1.65 s`** (open export modal + enter filename + **direct tight-region OCR click on Export in `162 ms`**, down from `8,062 ms` in `v1.0.1` — **`49.8×` faster**!)
+- **Excluded App Wait Time** *(not MCP execution)*: App cloud TTS synthesis (`2.24 s`) + MP3 export encoding (`1.14 s`).
 
 Anonymized timing receipt: [bench/video_editor_batch_m5.json](bench/video_editor_batch_m5.json).
 
 <p align="center">
-  <img src="assets/demo-video-editor-batch.gif" width="900" alt="Redacted 1x real-speed demo: turbo-mac-use v1.0.1 driving a custom-drawn video editor in 1 MCP call (17.09s pure MCP UI time, excluding app TTS and export waits)" />
+  <img src="assets/demo-video-editor-batch.gif" width="900" alt="Redacted 1x real-speed demo: turbo-mac-use v1.0.2 driving a custom-drawn video editor in 1 MCP call (8.80s pure MCP UI time, 100% OCR/AX, 0 MB JEV)" />
 </p>
 
 ---
