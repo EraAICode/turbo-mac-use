@@ -1,5 +1,15 @@
 import Foundation
 
+private let mcpServerInstructions = """
+turbo-mac-use is an Apple Silicon native macOS Computer Use engine (Vision OCR + bounded AX + CGEvent + optional on-demand local MLX JEV).
+
+Operating rules for maximum speed and reliability:
+1. Batch-first: Pack multi-step GUI workflows (activate, click_text/smart_click, paste, key, wait_text/wait_gone, scroll) into ONE run_steps call. Never split consecutive UI actions into click -> scan/screenshot -> click cloud round-trips.
+2. Local OCR/AX + MLX JEV before screenshots: Prefer click_text (default JEV fallback on literal miss), smart_click, check_noul, and wait_noul so ambiguous labels and state transitions resolve locally (~37-40 ms) instead of returning screenshots to a cloud LLM. Reserve scan_screen(screenshot: true) for unlabeled icons or error recovery.
+3. Long conversations: When running inside a long conversation and the host supports subagents, delegate multi-step GUI automation to a fresh, clean-context fast subagent calling turbo-mac-use to avoid large-context latency between batches.
+4. App activation & safety: Prefer bundle IDs or exact app names from list_windows when localized app names differ. Always confirm with the user before irreversible actions (deleting files, sending messages/emails/posts, payments/orders, changing system/security settings).
+"""
+
 private func writeJSONLine(_ obj: [String: Any]) {
     guard let data = try? JSONSerialization.data(withJSONObject: obj, options: [.withoutEscapingSlashes]) else { return }
     FileHandle.standardOutput.write(data)
@@ -26,7 +36,7 @@ private func mcpToolDefinitions() -> [[String: Any]] {
         ],
         [
             "name": "scan_screen",
-            "description": "Fast local foreground screen scan using Apple Vision OCR (zh-Hans/en-US/zh-Hant) + bounded macOS AX Tree. Returns compact numbered UI elements with exact logical center coordinates (x, y). Optionally returns an annotated JPEG screenshot.",
+            "description": "Fast local foreground screen scan using Apple Vision OCR (zh-Hans/en-US/zh-Hant) + bounded macOS AX Tree. Returns compact numbered UI elements with exact logical center coordinates (x, y). Use only for initial inspection or debugging; do NOT call between steps that can be batched in run_steps, and keep screenshot=false unless inspecting unlabeled icons or layout.",
             "inputSchema": [
                 "type": "object",
                 "properties": [
@@ -41,7 +51,7 @@ private func mcpToolDefinitions() -> [[String: Any]] {
         ],
         [
             "name": "run_steps",
-            "description": "Execute a full batch of GUI steps locally in ONE call with zero cloud round-trip between steps. Supported ops: activate, wait_text, wait_gone, click_text, hover_text, smart_click, check_noul, wait_noul, click, hover, drag, scroll, type, paste, key, sleep, scan. Hybrid routing: click_text (when exact != true) and smart_click try fast local Apple Vision OCR/AX FIRST (0 MB JEV overhead), and automatically fall back to on-demand local MLX JEV only when literal text misses (set exact: true or fallback_jev: false to disable).",
+            "description": "Execute an entire multi-step GUI workflow locally in ONE call with zero cloud round-trip between steps. Always pack as many consecutive ops as possible here instead of alternating click/scan/screenshot calls. Supported ops: activate, wait_text, wait_gone, click_text, hover_text, smart_click, check_noul, wait_noul, click, hover, drag, scroll, type, paste, key, sleep, scan. Hybrid routing: click_text (when exact != true) and smart_click try fast local Apple Vision OCR/AX FIRST (0 MB JEV overhead), and automatically fall back to on-demand local MLX JEV (~37-40 ms) only when literal text misses (set exact: true or fallback_jev: false to disable). In long conversations, delegate GUI batches to a fresh clean-context fast subagent when supported by your host.",
             "inputSchema": [
                 "type": "object",
                 "required": ["steps"],
@@ -105,7 +115,8 @@ func runMCPServer() {
                     "result": [
                         "protocolVersion": clientVersion,
                         "capabilities": ["tools": [String: Any]()],
-                        "serverInfo": ["name": "turbo-mac-use", "version": "1.0.0"]
+                        "serverInfo": ["name": "turbo-mac-use", "version": "1.0.1"],
+                        "instructions": mcpServerInstructions
                     ]
                 ])
             }

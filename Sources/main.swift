@@ -18,7 +18,7 @@ func makeDoctorResult() -> DoctorResult {
         let ocrMs = elapsedMs(since: ocrStart)
         return DoctorResult(
             ok: axTrusted && screenOK,
-            version: "1.0.0",
+            version: "1.0.1",
             ax_trusted: axTrusted,
             screen_recording: screenOK,
             display_width: Int(round(metrics.width)),
@@ -35,7 +35,7 @@ func makeDoctorResult() -> DoctorResult {
     } catch {
         return DoctorResult(
             ok: false,
-            version: "1.0.0",
+            version: "1.0.1",
             ax_trusted: axTrusted,
             screen_recording: screenOK,
             display_width: Int(round(metrics.width)),

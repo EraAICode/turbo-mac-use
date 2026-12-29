@@ -78,6 +78,7 @@ Anonymized raw JSON: [bench/results_m5_16gb.json](bench/results_m5_16gb.json) ·
   - Literal OCR/AX lookups run **first** (`0 MB` extra RAM, ~160–210 ms/step).
   - On miss only, wakes local **MLX JEV System One** (`Qwen2.5-1.5B-Instruct-4bit`, `37–40 ms` warm single-forward logit scoring, **`0.65` safe-refusal confidence threshold**).
   - **180-second idle auto-unload**: Exits cleanly when idle, dropping RAM back to **`0 MB`**.
+- **Built-in MCP Server `instructions`**: Advertises batch-first `run_steps`, local OCR/AX + MLX JEV resolution before cloud screenshots, and clean-subagent delegation hints for long conversations directly in the MCP `initialize` handshake.
 
 See [docs/architecture.md](docs/architecture.md) and [docs/benchmarks.md](docs/benchmarks.md) for full details.
 
@@ -85,13 +86,13 @@ See [docs/architecture.md](docs/architecture.md) and [docs/benchmarks.md](docs/b
 
 ## Quick Start
 
-### Option A: Prebuilt `v1.0.0` Binary (Apple Silicon, fastest)
+### Option A: Prebuilt `v1.0.1` Binary (Apple Silicon, fastest)
 
 ```bash
-curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.0/turbo-mac-use-v1.0.0-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
+curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.1/turbo-mac-use-v1.0.1-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
 tar -xzf turbo-mac-use.tar.gz
-xattr -dr com.apple.quarantine turbo-mac-use-v1.0.0-macos-arm64
-./turbo-mac-use-v1.0.0-macos-arm64/bin/turbo-mac-use doctor
+xattr -dr com.apple.quarantine turbo-mac-use-v1.0.1-macos-arm64
+./turbo-mac-use-v1.0.1-macos-arm64/bin/turbo-mac-use doctor
 ```
 
 ### Option B: Build from Source

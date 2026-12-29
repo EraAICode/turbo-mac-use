@@ -71,17 +71,19 @@
 
 工程细节见 [docs/architecture.md](docs/architecture.md) 与 [docs/benchmarks.md](docs/benchmarks.md)。
 
+- **内置 MCP `instructions`**：在 MCP `initialize` 握手时直接向所有客户端下发「单次批处理 `run_steps` 优先 + 本地 OCR/AX 与 MLX JEV 闭环优先于云端截图 + 长对话建议委派干净子代理」规则，开箱即用无需额外配置。
+
 ---
 
 ## 快速开始
 
-### 方式一：直接下载预编译 `v1.0.0`（Apple Silicon，推荐）
+### 方式一：直接下载预编译 `v1.0.1`（Apple Silicon，推荐）
 
 ```bash
-curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.0/turbo-mac-use-v1.0.0-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
+curl -fsSL https://github.com/EraAICode/turbo-mac-use/releases/download/v1.0.1/turbo-mac-use-v1.0.1-macos-arm64.tar.gz -o turbo-mac-use.tar.gz
 tar -xzf turbo-mac-use.tar.gz
-xattr -dr com.apple.quarantine turbo-mac-use-v1.0.0-macos-arm64
-./turbo-mac-use-v1.0.0-macos-arm64/bin/turbo-mac-use doctor
+xattr -dr com.apple.quarantine turbo-mac-use-v1.0.1-macos-arm64
+./turbo-mac-use-v1.0.1-macos-arm64/bin/turbo-mac-use doctor
 ```
 
 ### 方式二：源码编译
